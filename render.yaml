@@ -1,0 +1,64 @@
+# Render "Blueprint": describes the API and its scheduled jobs so they can be created in one go.
+# Before using it, create the environment group "iqra-api" in the Render dashboard with the variables listed in
+# docs/DEPLOYMENT.md (that is where the secrets live: they are never written in this file).
+#
+# Region: Singapore, the closest to Bangladesh. Plan: "starter" is an always-on server. Do NOT use a free plan that sleeps:
+# the payment provider sends its confirmations to this API, and a sleeping server can miss or delay them.
+services:
+  - type: web
+    name: iqra-welfare-api
+    runtime: node
+    region: singapore
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true # tip: in the dashboard also choose "after CI checks pass" so a failing test blocks the release
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY # Render sits in front of the API: without this every visitor looks like the same address
+        value: "1"
+      - fromGroup: iqra-api
+
+  # ---- scheduled jobs (times are UTC; Bangladesh is UTC+6) ----
+  - type: cron
+    name: iqra-job-donations-expire # closes checkouts nobody paid for, every day at 03:30 Bangladesh time
+    runtime: node
+    region: singapore
+    plan: starter
+    schedule: "30 21 * * *"
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run job:donations-expire
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - fromGroup: iqra-api
+
+  - type: cron
+    name: iqra-job-media-cleanup # deletes uploads nobody used, every day at 03:45 Bangladesh time
+    runtime: node
+    region: singapore
+    plan: starter
+    schedule: "45 21 * * *"
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run job:media-cleanup
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - fromGroup: iqra-api
+
+  - type: cron
+    name: iqra-job-contacts-purge # removes handled contact messages older than a year, Sundays at 04:00 Bangladesh time
+    runtime: node
+    region: singapore
+    plan: starter
+    schedule: "0 22 * * 6"
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run job:contacts-purge
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - fromGroup: iqra-api

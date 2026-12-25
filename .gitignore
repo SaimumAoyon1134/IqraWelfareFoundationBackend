@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+*.log
+dist-test
+.DS_Store
+backups/
+*.archive
+*.archive.gz

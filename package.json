@@ -1,0 +1,60 @@
+{
+  "name": "iqra-welfare-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "REST API for Iqra Welfare Foundation",
+  "main": "dist/src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/src/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "audit:deps": "npm audit --omit=dev",
+    "admin:init": "tsx scripts/create-super-admin.ts",
+    "media:cleanup": "tsx scripts/cleanup-orphan-media.ts",
+    "donations:expire": "tsx scripts/expire-pending-donations.ts",
+    "admin:invite": "tsx scripts/invite-admin.ts",
+    "security:scan": "node scripts/security-scan.mjs",
+    "security:routes": "node scripts/security-scan.mjs --write-inventory",
+    "contacts:purge": "tsx scripts/purge-contact-messages.ts",
+    "job:donations-expire": "node dist/scripts/expire-pending-donations.js",
+    "job:media-cleanup": "node dist/scripts/cleanup-orphan-media.js",
+    "job:contacts-purge": "node dist/scripts/purge-contact-messages.js --days 365"
+  },
+  "dependencies": {
+    "cloudinary": "^2.5.1",
+    "compression": "^1.7.5",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "firebase-admin": "^13.0.0",
+    "helmet": "^8.0.0",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.0",
+    "nodemailer": "^6.9.16",
+    "pino": "^9.6.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/compression": "^1.7.5",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/morgan": "^1.9.9",
+    "@types/multer": "^2.0.0",
+    "@types/node": "^22.10.0",
+    "@types/nodemailer": "^6.4.17",
+    "@types/supertest": "^6.0.2",
+    "mongodb-memory-server": "^10.1.2",
+    "supertest": "^7.0.0",
+    "tsx": "^4.19.2",
+    "typescript": "~5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
