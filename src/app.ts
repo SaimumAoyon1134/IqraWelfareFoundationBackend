@@ -1,9 +1,10 @@
 import compression from "compression";
 import cors from "cors";
-import express, { type Express, type Request } from "express";
+import express, { type Express, type Request, type Response } from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import { corsOptions } from "./config/cors";
+import { connectDatabase, isDatabaseConnected } from "./config/database";
 import { env } from "./config/env";
 import { API_PREFIX } from "./constants";
 import { errorHandler, notFound } from "./middlewares/errorHandler";
@@ -50,4 +51,27 @@ export function createApp(): Express {
   app.use(notFound);
   app.use(errorHandler);
   return app;
+}
+
+let serverlessApp: Express | undefined;
+let connecting: Promise<void> | undefined;
+
+/**
+ * Entry point for Vercel, which imports this file and calls its default export for each request (server.ts never runs there).
+ * The app and the database connection are created on first use and reused while the instance stays warm.
+ */
+export default async function handler(req: Request, res: Response): Promise<void> {
+  serverlessApp ??= createApp();
+  if (!isDatabaseConnected()) {
+    connecting ??= connectDatabase().finally(() => {
+      connecting = undefined; // a failed attempt is retried by the next request
+    });
+    try {
+      await connecting;
+    } catch (err) {
+      // Carry on: the health check then reports 503, and other routes answer through the normal error handler.
+      logger.error({ err }, "Could not connect to the database");
+    }
+  }
+  serverlessApp(req, res);
 }
