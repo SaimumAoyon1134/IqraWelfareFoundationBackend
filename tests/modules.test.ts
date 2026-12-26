@@ -188,6 +188,14 @@ describe("organization members", () => {
     expect(JSON.stringify(list)).not.toContain("person@example.org");
   });
 
+  it("publishes honourable members under the role key the website uses", async () => {
+    const { token } = await loginAs("ADMIN");
+    await publish(token, "organization-members", member({ designation: "HONOURABLE_MEMBER" }));
+    const list = (await request(app).get("/api/v1/organization-members?designation=HONOURABLE_MEMBER").expect(200)).body.data;
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ role: "honourableMember", designation: "HONOURABLE_MEMBER" });
+  });
+
   it("only accepts https links on the matching social site", async () => {
     const { token } = await loginAs("ADMIN");
     const post = (socialLinks: object) => request(app).post("/api/v1/organization-members").set(bearer(token)).send(member({ socialLinks }));

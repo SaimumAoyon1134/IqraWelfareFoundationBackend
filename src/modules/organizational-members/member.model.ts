@@ -5,14 +5,14 @@ import { localizedPath, type Localized } from "../../utils/localized";
 import { imageRefSchema, type ImageRef } from "../../utils/media";
 
 export const DESIGNATIONS = [
-  "CHAIRMAN", "PRESIDENT", "VICE_PRESIDENT", "GENERAL_SECRETARY", "JOINT_SECRETARY", "TREASURER", "EXECUTIVE_MEMBER", "GENERAL_MEMBER",
+  "CHAIRMAN", "PRESIDENT", "VICE_PRESIDENT", "GENERAL_SECRETARY", "JOINT_SECRETARY", "TREASURER", "EXECUTIVE_MEMBER", "GENERAL_MEMBER", "HONOURABLE_MEMBER",
 ] as const;
 export type Designation = (typeof DESIGNATIONS)[number];
 
 /** Role keys the frontend uses. */
 export const FRONTEND_ROLE: Record<Designation, string> = {
   CHAIRMAN: "chairman", PRESIDENT: "president", VICE_PRESIDENT: "vicePresident", GENERAL_SECRETARY: "generalSecretary",
-  JOINT_SECRETARY: "jointSecretary", TREASURER: "treasurer", EXECUTIVE_MEMBER: "executiveMember", GENERAL_MEMBER: "generalMember",
+  JOINT_SECRETARY: "jointSecretary", TREASURER: "treasurer", EXECUTIVE_MEMBER: "executiveMember", GENERAL_MEMBER: "generalMember", HONOURABLE_MEMBER: "honourableMember",
 };
 
 export interface SocialLinks { facebook?: string; linkedin?: string; x?: string; youtube?: string; instagram?: string }
